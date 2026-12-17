@@ -25,7 +25,7 @@ from tests.hil.orca_hil.reduced import write_reduced
 import processing_dask as pdk
 
 PARAMS = {
-    "fast": {"n_profile": 20000, "n_runpy": 5000, "sigint_after_s": 5, "n_split": 20000, "split_every": 5000},
+    "fast": {"n_profile": 20000, "n_runpy": 5000, "sigint_after_s": 10, "n_split": 20000, "split_every": 5000},
 }
 PARAMS["full"] = PARAMS["fast"]
 SIGINT_LIMIT_S = 10

@@ -55,6 +55,16 @@ def test_t02_noiseless_matches_ideal(radar_cfg, fixture_cfg, make_capture, windo
     assert list(reduced["window"].values) == [window]
 
 
+def test_t02_leakage_hidden_by_wide_mainlobe(radar_cfg, fixture_cfg, make_capture):
+    cfg = deep_merge(radar_cfg, {"GENERATE": {"window": "kaiser18"}})
+    _, z = make_capture(cfg, n_pulses=20, seed=2,
+                        leakage={"delay": 159.0, "amp": 2e-4}, loopback={"delay": 173.25, "amp": 1e-2})
+    with pytest.raises(ValueError, match="no second peak"):
+        analyze_sidelobes({"kaiser18": z}, fixture_cfg)
+    _, ms = analyze_sidelobes({"kaiser18": z}, fixture_cfg, {"expected_leak": 159.0})
+    assert by_name(ms)[("mainlobe_width_ratio", "kaiser18")].value == pytest.approx(1.0, abs=0.01)
+
+
 def test_t02_rectangular_pslr_is_about_13db(radar_cfg, fixture_cfg, make_capture):
     cfg = deep_merge(radar_cfg, {"GENERATE": {"window": "rectangular"}})
     _, z = make_capture(cfg, n_pulses=20, loopback={"delay": 173.25, "amp": 1e-2},
