@@ -51,11 +51,13 @@ def plot_table(reduced, run_id, status, path):
 @pytest.mark.full
 @pytest.mark.t02
 @pytest.mark.timeout(900)
-def test_t02_windows(hil, tier, fixture_cfg, capture_manager, recorder):
+def test_t02_windows(hil, tier, fixture_cfg, capture_manager, recorder, baselines):
     p = PARAMS[tier]
     caps = [capture_manager.acquire("t02", w, {"GENERATE": {"window": w}, "CHIRP": {"num_pulses": p["n_pulses"]}})
             for w in p["windows"]]
-    reduced, ms = analyze_sidelobes({c.case: c.zarr for c in caps}, fixture_cfg)
+    reduced, ms = analyze_sidelobes(
+        {c.case: c.zarr for c in caps}, fixture_cfg,
+        {"expected_leak": testkit.leakage_index_from_baseline(baselines, hil.expectation)})
     recorder.record_all(ms)
     testkit.finish(hil, recorder, tier, reduced, caps, {
         "summary.png": lambda s, path: plot_summary(reduced, hil.run_id, s, path),

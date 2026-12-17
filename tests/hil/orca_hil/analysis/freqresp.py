@@ -11,10 +11,10 @@ def case_name(freq_hz):
     return f"{freq_hz / 1e6:g}MHz"
 
 
-def point_metrics(capture, fixture):
+def point_metrics(capture, fixture, expected_leak=None):
     ds = open_capture(capture)
     chirp = reference_chirp(ds.attrs["config"])
-    _, _, fit, _ = locate_peaks(ds, fixture, chirp)
+    _, _, fit, _ = locate_peaks(ds, fixture, chirp, expected_leak)
     _, noise = single_pulse_stats(ds, chirp, fit.t2, noise_window_start(fit.t2, len(chirp)))
     return {"loopback": db10(abs(fit.a2) ** 2), "leakage": db10(abs(fit.a1) ** 2),
             "noise": db10(np.mean(np.abs(noise) ** 2)) if noise.size else np.nan}
@@ -28,9 +28,10 @@ def smooth_fit(freq_hz, power_db):
 
 
 def analyze_freq_response(captures, fixture, params=None):
-    """captures: {freq_hz: capture}."""
+    """captures: {freq_hz: capture}. params: expected_leak (samples, see find_loopback_peaks)."""
+    expected_leak = (params or {}).get("expected_leak")
     freqs = np.array(sorted(captures))
-    pts = [point_metrics(captures[f], fixture) for f in freqs]
+    pts = [point_metrics(captures[f], fixture, expected_leak) for f in freqs]
     loop = np.array([p["loopback"] for p in pts])
     leak = np.array([p["leakage"] for p in pts])
     noise = np.array([p["noise"] for p in pts])
