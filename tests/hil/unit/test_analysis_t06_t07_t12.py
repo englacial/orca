@@ -98,3 +98,11 @@ def test_t12_frequency_sweep(radar_cfg, fixture_cfg, make_capture):
     ratio = [m[("loopback_to_leakage_db", c)].value for c in ("150MHz", "900MHz")]
     assert ratio[0] - ratio[1] == pytest.approx(loop[0] - loop[-1], abs=0.1)
     assert m[("ripple_db", None)].value < 0.05
+
+
+def test_freq_response_leakage_below_floor(radar_cfg, fixture_cfg, make_capture):
+    """The loopback keeps its level when no leakage peak is visible."""
+    z = make_capture(radar_cfg, n_pulses=500, noise_power=NOISE, seed=3, loopback=SIG["loopback"])[1]
+    f = radar_cfg["RF0"]["freq"]
+    _, ms = analyze_freq_response({f: z}, fixture_cfg, {"expected_leak": 159.0})
+    assert by_name(ms)[("loopback_power_dbfs", f"{f / 1e6:g}MHz")].value == pytest.approx(-40.0, abs=0.2)

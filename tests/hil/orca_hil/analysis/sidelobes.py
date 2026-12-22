@@ -18,13 +18,13 @@ ECHO_HALF_WIDTH = 2.0
 IDEAL_PSLR_FLOOR_DB = -50.0
 
 
-def window_metrics(capture, fixture):
+def window_metrics(capture, fixture, expected_leak=None):
     """Measured and ideal mainlobe/sidelobe metrics for one window's capture."""
     ds = open_capture(capture)
     cfg = ds.attrs["config"]
     chirp = reference_chirp(cfg)
     lc = len(chirp)
-    prof, resp, fit, _ = locate_peaks(ds, fixture, chirp)
+    prof, resp, fit, _ = locate_peaks(ds, fixture, chirp, expected_leak)
     loop = leakage_removed(prof, resp, fit)
 
     nstart = noise_window_start(fit.t2, lc)
@@ -61,10 +61,14 @@ def window_metrics(capture, fixture):
 
 
 def analyze_sidelobes(captures, fixture, params=None):
-    """captures: {window_name: capture}. Returns (reduced Dataset, [Measurement])."""
+    """captures: {window_name: capture}. Returns (reduced Dataset, [Measurement]).
+
+    params: expected_leak (samples, see find_loopback_peaks): needed when a wide mainlobe hides the leakage peak
+    """
+    expected_leak = (params or {}).get("expected_leak")
     ms, rows = [], {}
     for window, cap in captures.items():
-        meas, ideal, lc, curves, echo_db = window_metrics(cap, fixture)
+        meas, ideal, lc, curves, echo_db = window_metrics(cap, fixture, expected_leak)
         if ideal.pslr_db >= IDEAL_PSLR_FLOOR_DB:
             ms += [Measurement("pslr_minus_ideal_db", meas.pslr_db - ideal.pslr_db, case=window),
                    Measurement("islr_minus_ideal_db", meas.islr_db - ideal.islr_db, case=window)]
