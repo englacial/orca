@@ -35,7 +35,7 @@ DEVICE:
     # Device identification: https://files.ettus.com/manual/page_identification.html
     # Advanced config: https://files.ettus.com/manual/page_configuration.html
     # Transport parameters: https://files.ettus.com/manual/page_transport.html
-    device_args: "num_recv_frames=700,num_send_frames=700,recv_frame_size=11000,send_frame_size=11000"
+    device_args: "num_recv_frames=700,num_send_frames=700,recv_frame_size=11000,send_frame_size=11000,rf_profile=fast_tx"
     subdev: "A:A"                        # Active SDR submodules
                                          #   See https://files.ettus.com/manual/page_configuration.html
     clk_ref: "internal"                  # Clock reference source

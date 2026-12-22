@@ -14,7 +14,7 @@ GENERATE:
 
 # ----------------- TX/RX for USRP_B205mini-i --------------------- #
 DEVICE:
-    device_args: "num_recv_frames=700,num_send_frames=700,recv_frame_size=11000,send_frame_size=11000"   # device address
+    device_args: "num_recv_frames=700,num_send_frames=700,recv_frame_size=11000,send_frame_size=11000,rf_profile=fast_tx"   # device address
     subdev: "A:A"
     clk_ref: "internal"
     clk_rate: 56e6       # Clock Rate [Hz]
